@@ -60,6 +60,7 @@ void* vieDuPhilosophe(void* idPtr)
         actualiserEtAfficherEtatsPhilosophes(id, P_FAIM);
 
         sem_wait(semFourchettes[idFourchetteGauche]);
+        usleep(10000);
         sem_wait(semFourchettes[idFourchetteDroite]);
 
         actualiserEtAfficherEtatsPhilosophes(id, P_MANGE);
