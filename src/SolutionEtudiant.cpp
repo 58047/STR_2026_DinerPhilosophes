@@ -39,13 +39,13 @@ void initialisation()
     threadsPhilosophes = new pthread_t[NB_PHILOSOPHES];
 	idsPhilosophes = new int[NB_PHILOSOPHES];
     instantDebut = time(NULL);
+    srand(time(NULL));
 
 	for (int i = 0; i < NB_PHILOSOPHES; i++) {
 		idsPhilosophes[i] = i;
 		pthread_create(&threadsPhilosophes[i], NULL, vieDuPhilosophe, &idsPhilosophes[i]);
 	}
 }
-
 
 void* vieDuPhilosophe(void* idPtr)
 {
@@ -54,12 +54,17 @@ void* vieDuPhilosophe(void* idPtr)
     pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
     pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, NULL);
 
-    pthread_mutex_lock(&mutexCout);
-    std::cout << "Philosophe " << id << " démarré." << std::endl;
-    pthread_mutex_unlock(&mutexCout);
-
     while(1) {
-        usleep(10000000);
+        actualiserEtAfficherEtatsPhilosophes(id, P_FAIM);
+
+        actualiserEtAfficherEtatsPhilosophes(id, P_MANGE);
+        useconds_t dureeMange = (useconds_t)(((double)rand() / RAND_MAX) * DUREE_MANGE_MAX_S * 1000000.0);
+        usleep(dureeMange);
+
+        actualiserEtAfficherEtatsPhilosophes(id, P_PENSE);
+        useconds_t dureePense = (useconds_t)(((double)rand() / RAND_MAX) * DUREE_PENSE_MAX_S * 1000000.0);
+        usleep(dureePense);
+
         pthread_testcancel();
     }
 
@@ -68,8 +73,8 @@ void* vieDuPhilosophe(void* idPtr)
 
 void actualiserEtAfficherEtatsPhilosophes(int idPhilosopheChangeant, char nouvelEtat)
 {
-    // ***** À IMPLÉMENTER : PROTECTION ÉTATS *****
-    // ***** À IMPLÉMENTER : PROTECTION CONSOLE *****
+	pthread_mutex_lock(&mutexEtats);
+	pthread_mutex_lock(&mutexCout);
     
     etatsPhilosophes[idPhilosopheChangeant] = nouvelEtat;
     
@@ -85,6 +90,9 @@ void actualiserEtAfficherEtatsPhilosophes(int idPhilosopheChangeant, char nouvel
             std::cout << "  ";
     }
     std::cout << "          (t=" << difftime(time(NULL), instantDebut) << ")" << std::endl;
+
+    pthread_mutex_unlock(&mutexCout);
+	pthread_mutex_unlock(&mutexEtats);
 }
 
 

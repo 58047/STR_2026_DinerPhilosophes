@@ -8,6 +8,7 @@
 #include <semaphore.h>
 #include <fcntl.h>      // Pour O_CREAT, O_EXCL
 #include <sys/stat.h>   // Pour les droits d'accès (0644)
+#include <cstdlib>		// Random
 
 extern int* idsPhilosophes;
 
