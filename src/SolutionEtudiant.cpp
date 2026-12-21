@@ -50,12 +50,17 @@ void initialisation()
 void* vieDuPhilosophe(void* idPtr)
 {
     int id = * ((int*)idPtr);
+    int idFourchetteGauche = id;
+    int idFourchetteDroite = (id + 1) % NB_PHILOSOPHES;
 
     pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
     pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, NULL);
 
     while(1) {
         actualiserEtAfficherEtatsPhilosophes(id, P_FAIM);
+
+        sem_wait(semFourchettes[idFourchetteGauche]);
+        sem_wait(semFourchettes[idFourchetteDroite]);
 
         actualiserEtAfficherEtatsPhilosophes(id, P_MANGE);
         useconds_t dureeMange = (useconds_t)(((double)rand() / RAND_MAX) * DUREE_MANGE_MAX_S * 1000000.0);
@@ -64,6 +69,9 @@ void* vieDuPhilosophe(void* idPtr)
         actualiserEtAfficherEtatsPhilosophes(id, P_PENSE);
         useconds_t dureePense = (useconds_t)(((double)rand() / RAND_MAX) * DUREE_PENSE_MAX_S * 1000000.0);
         usleep(dureePense);
+
+        sem_post(semFourchettes[idFourchetteGauche]);
+		sem_post(semFourchettes[idFourchetteDroite]);
 
         pthread_testcancel();
     }
