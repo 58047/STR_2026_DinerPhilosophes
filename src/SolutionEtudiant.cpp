@@ -16,11 +16,10 @@
 /// le corps même de l'implémentation de chaque fonction
 #ifdef SOLUTION_1
 
+int* idsPhilosophes = NULL;
 
 void initialisation()
 {
-    instantDebut = time(NULL);
-
     pthread_mutex_init(&mutexEtats, NULL);
     pthread_mutex_init(&mutexCout, NULL);
 
@@ -36,39 +35,36 @@ void initialisation()
         semFourchettes[i] = sem_open(nomSem.c_str(), O_CREAT | O_EXCL, 0644, 1);
     }
     std::cout << "Initialisation des " << NB_PHILOSOPHES << " fourchettes OK." << std::endl;
+
+    threadsPhilosophes = new pthread_t[NB_PHILOSOPHES];
+	idsPhilosophes = new int[NB_PHILOSOPHES];
+    instantDebut = time(NULL);
+
+	for (int i = 0; i < NB_PHILOSOPHES; i++) {
+		idsPhilosophes[i] = i;
+		pthread_create(&threadsPhilosophes[i], NULL, vieDuPhilosophe, &idsPhilosophes[i]);
+	}
 }
 
 
 void* vieDuPhilosophe(void* idPtr)
 {
     int id = * ((int*)idPtr);
-    
-    // Configuration du thread : il sera annulable à partir de n'importe quel point de préemption
-    // (appel bloquant, appel système, etc...)
+
     pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
     pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, NULL);
-    
+
+    pthread_mutex_lock(&mutexCout);
+    std::cout << "Philosophe " << id << " démarré." << std::endl;
+    pthread_mutex_unlock(&mutexCout);
+
     while(1) {
-        
-        // ***** À implémenter : *****
-        // - structure permettant le contrôle du philosphe
-        // - prise/relâchement des fourchettes de gauche et de droite, au bon moment
-        // - ordres de changement d'état et d'actualisation de l'affichage dans la foulée
-        //     (grâce à : void actualiserEtAfficherEtatsPhilosophes(int, char))
-        // - simulation des actions "manger" et "penser" par des appels à usleep(...)
-        
-        
-        
-        
-        
-        
-        
-        pthread_testcancel(); // point où l'annulation du thread est permise
+        usleep(10000000);
+        pthread_testcancel();
     }
-    
+
     return NULL;
 }
-
 
 void actualiserEtAfficherEtatsPhilosophes(int idPhilosopheChangeant, char nouvelEtat)
 {
@@ -94,6 +90,22 @@ void actualiserEtAfficherEtatsPhilosophes(int idPhilosopheChangeant, char nouvel
 
 void terminerProgramme()
 {
+	if (threadsPhilosophes != NULL) {
+		for (int i = 0; i < NB_PHILOSOPHES; i++) {
+			pthread_cancel(threadsPhilosophes[i]);
+		}
+		for (int i = 0; i < NB_PHILOSOPHES; i++) {
+			pthread_join(threadsPhilosophes[i], NULL);
+		}
+		delete[] threadsPhilosophes;
+		threadsPhilosophes = NULL;
+	}
+
+	if (idsPhilosophes != NULL) {
+		delete[] idsPhilosophes;
+		idsPhilosophes = NULL;
+	}
+
     if (semFourchettes != NULL) {
         for (int i = 0; i < NB_PHILOSOPHES; i++) {
             if (semFourchettes[i] != NULL && semFourchettes[i] != SEM_FAILED) {

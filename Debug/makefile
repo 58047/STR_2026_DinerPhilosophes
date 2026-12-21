@@ -38,7 +38,7 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := DinerDesPhilosophes_TheoVETSUIPERS
+BUILD_ARTIFACT_NAME := STR_2026_DinerPhilosophes
 BUILD_ARTIFACT_EXTENSION :=
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
@@ -49,19 +49,19 @@ BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ART
 all: main-build
 
 # Main-build Target
-main-build: DinerDesPhilosophes_TheoVETSUIPERS
+main-build: STR_2026_DinerPhilosophes
 
 # Tool invocations
-DinerDesPhilosophes_TheoVETSUIPERS: $(OBJS) $(USER_OBJS) makefile $(OPTIONAL_TOOL_DEPS)
+STR_2026_DinerPhilosophes: $(OBJS) $(USER_OBJS) makefile $(OPTIONAL_TOOL_DEPS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: GCC C++ Linker'
-	g++  -o "DinerDesPhilosophes_TheoVETSUIPERS" $(OBJS) $(USER_OBJS) $(LIBS)
+	g++  -o "STR_2026_DinerPhilosophes" $(OBJS) $(USER_OBJS) $(LIBS) -lpthread
 	@echo 'Finished building target: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) DinerDesPhilosophes_TheoVETSUIPERS
+	-$(RM) STR_2026_DinerPhilosophes
 	-@echo ' '
 
 .PHONY: all clean dependents main-build
